@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexShop - Premium E-commerce API Client</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Glow Effects -->
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="#" class="brand" onclick="navigate('catalog')">
+                <i class="fa-solid fa-cube logo-icon"></i> NexShop
+            </a>
+            
+            <div class="search-bar-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="global-search" placeholder="Search premium products..." oninput="handleSearch(event)">
+            </div>
+
+            <nav class="nav-links">
+                <a href="#" onclick="navigate('catalog')"><i class="fa-solid fa-store"></i> Shop</a>
+                <a href="#" id="orders-nav-link" onclick="navigate('orders')" class="hidden"><i class="fa-solid fa-receipt"></i> Orders</a>
+                <a href="#" id="admin-nav-link" onclick="openAdminModal()" class="hidden"><i class="fa-solid fa-user-shield text-accent"></i> Admin</a>
+                <a href="#" onclick="toggleCart(true)" class="cart-trigger">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cart-badge" class="badge">0</span>
+                </a>
+                <div id="auth-buttons">
+                    <button class="btn btn-primary btn-sm" onclick="openAuthModal('login')">Login</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="container">
+        
+        <!-- Hero Banner View -->
+        <section id="hero-banner" class="hero-section">
+            <div class="hero-content">
+                <span class="hero-badge">REST API Powered Store</span>
+                <h1>Discover Elegant & Modern Hardware</h1>
+                <p>Welcome to NexShop, a high-performance RESTful storefront powered by FastAPI, JWT tokens, and secure role authorizations.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-glow" onclick="scrollToCatalog()">Explore Catalog</button>
+                    <a href="/docs" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-code"></i> API Docs</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="cube-container">
+                    <div class="cube">
+                        <div class="face front">NexShop</div>
+                        <div class="face back">FastAPI</div>
+                        <div class="face right">JWT</div>
+                        <div class="face left">REST</div>
+                        <div class="face top">SQL</div>
+                        <div class="face bottom">Docker</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog View -->
+        <section id="catalog-section" class="view-section">
+            <div class="section-header">
+                <h2>Product Catalog</h2>
+                <p>Curated list of premium gear</p>
+            </div>
+
+            <div class="catalog-layout">
+                <!-- Sidebar Filters -->
+                <aside class="sidebar-filters glass-panel">
+                    <h3 class="filter-title"><i class="fa-solid fa-sliders"></i> Filters</h3>
+                    
+                    <div class="filter-group">
+                        <label>Categories</label>
+                        <div id="category-filter-buttons" class="category-buttons-list">
+                            <button class="cat-btn active" onclick="filterByCategory(null)">All Categories</button>
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Price Range</label>
+                        <div class="price-inputs">
+                            <input type="number" id="price-min" placeholder="Min" onchange="applyFilters()">
+                            <span>to</span>
+                            <input type="number" id="price-max" placeholder="Max" onchange="applyFilters()">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <label>Sort By</label>
+                        <select id="sort-select" onchange="applyFilters()">
+                            <option value="id">Default (ID)</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="newest">Newest First</option>
+                        </select>
+                    </div>
+
+                    <button class="btn btn-secondary btn-full btn-sm" onclick="resetFilters()"><i class="fa-solid fa-rotate-left"></i> Reset Filters</button>
+                </aside>
+
+                <!-- Products Grid -->
+                <div class="products-grid-container">
+                    <div id="products-grid" class="products-grid">
+                        <!-- Dynamic -->
+                    </div>
+                    <!-- Pagination -->
+                    <div class="pagination">
+                        <button id="prev-page-btn" class="btn btn-secondary btn-sm" onclick="changePage(-1)"><i class="fa-solid fa-angle-left"></i> Previous</button>
+                        <span id="page-num">Page 1</span>
+                        <button id="next-page-btn" class="btn btn-secondary btn-sm" onclick="changePage(1)">Next <i class="fa-solid fa-angle-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Details View -->
+        <section id="details-section" class="view-section hidden">
+            <button class="btn btn-secondary btn-sm back-btn" onclick="navigate('catalog')">
+                <i class="fa-solid fa-arrow-left-long"></i> Back to Shop
+            </button>
+            
+            <div id="product-detail-card" class="product-detail-layout glass-panel">
+                <!-- Dynamic -->
+            </div>
+
+            <!-- Product Reviews Section -->
+            <div class="reviews-section glass-panel">
+                <div class="reviews-header">
+                    <h3>Customer Reviews</h3>
+                    <button class="btn btn-primary btn-sm" id="write-review-trigger" onclick="toggleReviewForm()">Write a Review</button>
+                </div>
+
+                <!-- Write Review Form -->
+                <div id="review-form-container" class="review-form-panel hidden">
+                    <h4>Submit Your Review</h4>
+                    <form id="review-form" onsubmit="submitReview(event)">
+                        <div class="rating-select-group">
+                            <label>Rating:</label>
+                            <div class="star-rating-input">
+                                <input type="radio" name="rating" id="star5" value="5" required><label for="star5" class="fa-solid fa-star"></label>
+                                <input type="radio" name="rating" id="star4" value="4"><label for="star4" class="fa-solid fa-star"></label>
+                                <input type="radio" name="rating" id="star3" value="3"><label for="star3" class="fa-solid fa-star"></label>
+                                <input type="radio" name="rating" id="star2" value="2"><label for="star2" class="fa-solid fa-star"></label>
+                                <input type="radio" name="rating" id="star1" value="1"><label for="star1" class="fa-solid fa-star"></label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="review-comment">Comment:</label>
+                            <textarea id="review-comment" rows="3" placeholder="Share your experience with this product..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-glow btn-sm">Submit Review</button>
+                    </form>
+                </div>
+
+                <div id="reviews-list" class="reviews-list">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Orders View -->
+        <section id="orders-section" class="view-section hidden">
+            <div class="section-header">
+                <h2>Your Orders</h2>
+                <p>Order tracking and historical receipts</p>
+            </div>
+            <div id="orders-list" class="orders-list-container">
+                <!-- Dynamic -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Slide-out Shopping Cart Drawer -->
+    <div id="cart-drawer" class="cart-drawer-overlay hidden" onclick="closeCartOnOverlay(event)">
+        <div class="cart-drawer-content glass-panel">
+            <div class="cart-drawer-header">
+                <h3>Your Bag</h3>
+                <button class="close-cart-btn" onclick="toggleCart(false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="cart-items-container" class="cart-items-list">
+                <!-- Dynamic -->
+            </div>
+            <div class="cart-drawer-footer">
+                <div class="cart-total-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal" class="price-tag">$0.00</span>
+                </div>
+                <button class="btn btn-glow btn-full" id="checkout-btn" onclick="checkout()"><i class="fa-solid fa-credit-card"></i> Proceed to Checkout</button>
+                <button class="btn btn-secondary btn-full btn-sm" onclick="clearCart()"><i class="fa-solid fa-trash-can"></i> Clear Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal (Login / Register) -->
+    <div id="auth-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'auth-modal')">
+        <div class="modal-content glass-panel">
+            <div class="modal-tabs">
+                <button id="tab-login" class="modal-tab active" onclick="switchAuthTab('login')">Login</button>
+                <button id="tab-register" class="modal-tab" onclick="switchAuthTab('register')">Register</button>
+            </div>
+            <button class="modal-close" onclick="closeModal('auth-modal')"><i class="fa-solid fa-xmark"></i></button>
+            
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email:</label>
+                    <input type="email" id="login-email" required placeholder="user@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-glow btn-full">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-name">Full Name:</label>
+                    <input type="text" id="register-name" required placeholder="Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email:</label>
+                    <input type="email" id="register-email" required placeholder="jane@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Password:</label>
+                    <input type="password" id="register-password" required placeholder="Min 6 characters">
+                </div>
+                <div class="form-group">
+                    <label for="register-role">Role:</label>
+                    <select id="register-role">
+                        <option value="customer">Customer</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-glow btn-full">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="admin-modal" class="modal-overlay hidden" onclick="closeModalOnOverlay(event, 'admin-modal')">
+        <div class="modal-content admin-modal-content glass-panel">
+            <div class="modal-header">
+                <h3>Admin Control Panel</h3>
+                <button class="modal-close" onclick="closeModal('admin-modal')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="admin-layout">
+                <!-- Sidebar Tabs -->
+                <div class="admin-tabs">
+                    <button class="admin-tab-btn active" onclick="switchAdminTab('products')"><i class="fa-solid fa-tags"></i> Products</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('categories')"><i class="fa-solid fa-folder-open"></i> Categories</button>
+                    <button class="admin-tab-btn" onclick="switchAdminTab('orders')"><i class="fa-solid fa-list-check"></i> Orders Portal</button>
+                </div>
+                
+                <!-- Main Workspace -->
+                <div class="admin-workspace">
+                    <!-- Products Tab -->
+                    <div id="admin-tab-products" class="admin-view">
+                        <div class="admin-sub-header">
+                            <h4>Manage Products</h4>
+                            <button class="btn btn-primary btn-sm" onclick="showProductForm()"><i class="fa-solid fa-plus"></i> Add Product</button>
+                        </div>
+
+                        <!-- Product Form (Insert/Update) -->
+                        <form id="product-form" class="admin-form-panel hidden" onsubmit="saveProduct(event)">
+                            <h5 id="product-form-title">Add New Product</h5>
+                            <input type="hidden" id="admin-prod-id">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="admin-prod-name">Product Name:</label>
+                                    <input type="text" id="admin-prod-name" required placeholder="e.g. Mechanical Keyboard">
+                                </div>
+                                <div class="form-group">
+                                    <label for="admin-prod-category">Category:</label>
+                                    <select id="admin-prod-category" required>
+                                        <!-- Dynamic -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="admin-prod-price">Price ($):</label>
+                                    <input type="number" step="0.01" id="admin-prod-price" required placeholder="99.99">
+                                </div>
+                                <div class="form-group">
+                                    <label for="admin-prod-stock">Stock Quantity:</label>
+                                    <input type="number" id="admin-prod-stock" required placeholder="20">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-prod-desc">Description:</label>
+                                <textarea id="admin-prod-desc" rows="2" placeholder="Product specs, features..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-glow btn-sm">Save Product</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="hideProductForm()">Cancel</button>
+                            </div>
+                        </form>
+
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Price</th>
+                                        <th>Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-products-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Categories Tab -->
+                    <div id="admin-tab-categories" class="admin-view hidden">
+                        <h4>Manage Categories</h4>
+                        <form id="category-form" class="admin-form-panel inline-form" onsubmit="saveCategory(event)">
+                            <div class="form-group">
+                                <label for="admin-cat-name">Category Name:</label>
+                                <input type="text" id="admin-cat-name" required placeholder="e.g. Gear">
+                            </div>
+                            <div class="form-group">
+                                <label for="admin-cat-desc">Description:</label>
+                                <input type="text" id="admin-cat-desc" placeholder="Details...">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm align-bottom"><i class="fa-solid fa-plus"></i> Save</button>
+                        </form>
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-categories-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div id="admin-tab-orders" class="admin-view hidden">
+                        <h4>Global Orders Dashboard</h4>
+                        <div class="admin-table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Customer ID</th>
+                                        <th>Date</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-orders-table-body">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message">Notification message</span>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>
